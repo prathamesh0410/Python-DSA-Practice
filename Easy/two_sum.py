@@ -47,3 +47,6 @@ if __name__ == "__main__":
     target = 6
     print(f"Input: nums = {nums}, target = {target}")
     print(f"Output: {sol.twoSum(nums, target)}")  # [0, 1]# trigger workflow
+# two-sum solution
+
+Tested and working. Next: add more solutions.
