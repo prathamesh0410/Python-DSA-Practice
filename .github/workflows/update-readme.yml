@@ -1,0 +1,67 @@
+name: Update README Progress Tracker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Easy/**'
+      - 'Medium/**'
+      - 'Hard/**'
+  workflow_dispatch:  # Allow manual trigger
+
+permissions:
+  contents: write  # Required to push README updates
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Need full history for commit comparison
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Count problems by difficulty
+        id: count
+        run: |
+          # Count Python files in each difficulty directory
+          EASY_COUNT=$(find Easy -name "*.py" -type f 2>/dev/null | wc -l)
+          MEDIUM_COUNT=$(find Medium -name "*.py" -type f 2>/dev/null | wc -l)
+          HARD_COUNT=$(find Hard -name "*.py" -type f 2>/dev/null | wc -l)
+          TOTAL_COUNT=$((EASY_COUNT + MEDIUM_COUNT + HARD_COUNT))
+
+          echo "easy=$EASY_COUNT" >> $GITHUB_OUTPUT
+          echo "medium=$MEDIUM_COUNT" >> $GITHUB_OUTPUT
+          echo "hard=$HARD_COUNT" >> $GITHUB_OUTPUT
+          echo "total=$TOTAL_COUNT" >> $GITHUB_OUTPUT
+
+          echo "Easy: $EASY_COUNT"
+          echo "Medium: $MEDIUM_COUNT"
+          echo "Hard: $HARD_COUNT"
+          echo "Total: $TOTAL_COUNT"
+
+      - name: Update README with counts
+        run: |
+          sed -i "s/{{EASY_COUNT}}/${{ steps.count.outputs.easy }}/g" README.md
+          sed -i "s/{{MEDIUM_COUNT}}/${{ steps.count.outputs.medium }}/g" README.md
+          sed -i "s/{{HARD_COUNT}}/${{ steps.count.outputs.hard }}/g" README.md
+          sed -i "s/{{TOTAL_COUNT}}/${{ steps.count.outputs.total }}/g" README.md
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet README.md; then
+            echo "README.md unchanged, no commit needed"
+          else
+            git add README.md
+            git commit -m "chore: auto-update progress tracker [skip ci]"
+            git push
+            echo "README.md updated and pushed"
+          fi
