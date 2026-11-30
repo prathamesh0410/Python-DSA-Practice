@@ -6,10 +6,10 @@ Welcome to my Data Structures and Algorithms (DSA) practice repository! This rep
 
 | Difficulty | Solved Count |
 | :--- | :--- |
-| 🟢 Easy | {{EASY_COUNT}} |
-| 🟡 Medium | {{MEDIUM_COUNT}} |
-| 🔴 Hard | {{HARD_COUNT}} |
-| **Total** | **{{TOTAL_COUNT}}** |
+| 🟢 Easy | 4 |
+| 🟡 Medium | 3 |
+| 🔴 Hard | 1 |
+| **Total** | **8** |
 
 ---
 
