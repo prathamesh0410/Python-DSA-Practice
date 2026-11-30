@@ -7,6 +7,7 @@ on:
       - 'Easy/**'
       - 'Medium/**'
       - 'Hard/**'
+      - 'LeetCode/**'
   workflow_dispatch:  # Allow manual trigger
 
 permissions:
@@ -29,10 +30,34 @@ jobs:
       - name: Count problems by difficulty
         id: count
         run: |
-          # Count Python files in each difficulty directory
-          EASY_COUNT=$(find Easy -name "*.py" -type f 2>/dev/null | wc -l)
-          MEDIUM_COUNT=$(find Medium -name "*.py" -type f 2>/dev/null | wc -l)
-          HARD_COUNT=$(find Hard -name "*.py" -type f 2>/dev/null | wc -l)
+          # Count Python files in traditional difficulty directories
+          EASY_TRAD=$(find Easy -name "*.py" -type f 2>/dev/null | wc -l)
+          MEDIUM_TRAD=$(find Medium -name "*.py" -type f 2>/dev/null | wc -l)
+          HARD_TRAD=$(find Hard -name "*.py" -type f 2>/dev/null | wc -l)
+
+          # Count from LeetHub structure (LeetCode/<problem>/)
+          # Each problem has a README.md with "Difficulty: Easy/Medium/Hard"
+          EASY_LEET=0
+          MEDIUM_LEET=0
+          HARD_LEET=0
+
+          if [ -d "LeetCode" ]; then
+            for problem_dir in LeetCode/*/; do
+              if [ -f "${problem_dir}README.md" ]; then
+                difficulty=$(grep -i "^Difficulty:" "${problem_dir}README.md" | head -1 | sed 's/.*Difficulty: *//' | tr '[:upper:]' '[:lower:]' | xargs)
+                case "$difficulty" in
+                  easy) EASY_LEET=$((EASY_LEET + 1)) ;;
+                  medium) MEDIUM_LEET=$((MEDIUM_LEET + 1)) ;;
+                  hard) HARD_LEET=$((HARD_LEET + 1)) ;;
+                esac
+              fi
+            done
+          fi
+
+          # Combine counts
+          EASY_COUNT=$((EASY_TRAD + EASY_LEET))
+          MEDIUM_COUNT=$((MEDIUM_TRAD + MEDIUM_LEET))
+          HARD_COUNT=$((HARD_TRAD + HARD_LEET))
           TOTAL_COUNT=$((EASY_COUNT + MEDIUM_COUNT + HARD_COUNT))
 
           echo "easy=$EASY_COUNT" >> $GITHUB_OUTPUT
@@ -40,10 +65,9 @@ jobs:
           echo "hard=$HARD_COUNT" >> $GITHUB_OUTPUT
           echo "total=$TOTAL_COUNT" >> $GITHUB_OUTPUT
 
-          echo "Easy: $EASY_COUNT"
-          echo "Medium: $MEDIUM_COUNT"
-          echo "Hard: $HARD_COUNT"
-          echo "Total: $TOTAL_COUNT"
+          echo "Traditional - Easy: $EASY_TRAD, Medium: $MEDIUM_TRAD, Hard: $HARD_TRAD"
+          echo "LeetHub - Easy: $EASY_LEET, Medium: $MEDIUM_LEET, Hard: $HARD_LEET"
+          echo "Total - Easy: $EASY_COUNT, Medium: $MEDIUM_COUNT, Hard: $HARD_COUNT, Total: $TOTAL_COUNT"
 
       - name: Update README with counts
         run: |

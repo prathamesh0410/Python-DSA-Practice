@@ -6,23 +6,36 @@ Welcome to my Data Structures and Algorithms (DSA) practice repository! This rep
 
 | Difficulty | Solved Count |
 | :--- | :--- |
-| 🟢 Easy | 1 |
-| 🟡 Medium | 0 |
-| 🔴 Hard | 0 |
-| **Total** | **1** |
+| 🟢 Easy | {{EASY_COUNT}} |
+| 🟡 Medium | {{MEDIUM_COUNT}} |
+| 🔴 Hard | {{HARD_COUNT}} |
+| **Total** | **{{TOTAL_COUNT}}** |
 
 ---
 
 ## 📂 Repository Structure
 
-Solutions are organized by difficulty:
+Solutions are organized by difficulty (traditional structure) and synced via LeetHub:
+
 ```text
 Python-DSA-Practice/
 ├── Easy/
 ├── Medium/
 ├── Hard/
+├── LeetCode/          # LeetHub auto-synced solutions
+│   ├── <problem-slug>/
+│   │   ├── Solution.py
+│   │   └── README.md  # Contains difficulty metadata
 └── README.md
 ```
+
+---
+
+## ⚡ Automation
+
+- **LeetHub** automatically syncs accepted LeetCode submissions to the `LeetCode/` folder
+- **GitHub Actions** updates this README's progress tracker on every push
+- Both folder structures (`Easy/Medium/Hard/` and `LeetCode/`) are counted
 
 ---
 
